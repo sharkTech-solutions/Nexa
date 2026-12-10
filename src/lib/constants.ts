@@ -1,29 +1,23 @@
 export const WA_CONFIG = {
-  phone: '5522988353084', // Altere facilmente para o número de WhatsApp corporativo
-  defaultMsg: 'Olá! Gostaria de entender como a NEXA Digital pode ajudar a minha empresa a vender mais no WhatsApp.',
+  // Único lugar onde o número comercial é escrito (DDI + DDD + número).
+  phone: '5522988353084',
+  messages: {
+    geral: 'Olá! Vim pelo site da Nexa e quero pedir um orçamento.',
+    pagina: 'Olá! Vim pelo site da Nexa e quero um orçamento de uma página para o meu serviço.',
+    google: 'Olá! Vim pelo site da Nexa e quero um orçamento para o perfil da minha empresa no Google.',
+  },
 };
 
-export function getWhatsAppUrl(customMsg?: string): string {
-  const msg = customMsg || WA_CONFIG.defaultMsg;
-  return `https://wa.me/${WA_CONFIG.phone}?text=${encodeURIComponent(msg)}`;
+export function getWhatsAppUrl(message: string = WA_CONFIG.messages.geral): string {
+  return `https://wa.me/${WA_CONFIG.phone}?text=${encodeURIComponent(message)}`;
 }
 
 export const SITE_METADATA = {
-  title: 'NEXA Digital — Atração Local, Conversão & Multiatendimento no WhatsApp',
+  name: 'Nexa Digital',
+  title: 'Nexa Digital: landing page e Perfil da Empresa no Google',
   description:
-    'A NEXA Digital atrai clientes qualificados da sua região no Google, converte com landing pages ultra-rápidas e centraliza o multiatendimento no WhatsApp em um único número corporativo.',
-  siteUrl: 'https://nexadigital.com.br',
-  author: 'NEXA Digital',
-  keywords: [
-    'atendimento whatsapp',
-    'multiatendimento whatsapp',
-    'vendas whatsapp',
-    'landing page alta conversão',
-    'google meu negócio',
-    'atração local google',
-    'atendimento centralizado',
-    'automação de atendimento comercial',
-    'nexa digital',
-  ],
+    'Criamos a página que apresenta seu serviço e cuidamos do perfil da sua empresa no Google e no Maps. Peça orçamento pelo WhatsApp.',
+  // Único lugar onde o domínio é escrito.
+  siteUrl: 'https://www.agencianexadigital.com',
+  keywords: ['landing page', 'perfil da empresa no google', 'google meu negócio', 'nexa digital'],
 };
-
