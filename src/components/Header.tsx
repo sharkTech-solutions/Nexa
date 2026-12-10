@@ -1,92 +1,83 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { getWhatsAppUrl } from '@/lib/constants';
+import WhatsAppButton from '@/components/WhatsAppButton';
 
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const close = () => setIsOpen(false);
+
+  // ao fechar pelo botão ou por Escape, o foco volta ao botão
+  const closeAndRefocus = () => {
+    setIsOpen(false);
+    toggleRef.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      setIsScrolled(scrollTop > 40);
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeAndRefocus();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      // com o painel aberto, o Tab circula entre o botão e os links
+      const items = [toggleRef.current!, ...Array.from(menuRef.current!.querySelectorAll<HTMLElement>('a'))];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const closeMenu = () => setIsMenuOpen(false);
+    // ao passar para a largura de computador, o painel deixa de existir
+    const wide = window.matchMedia('(min-width: 900px)');
+    const onWide = () => wide.matches && setIsOpen(false);
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+    };
+  }, [isOpen]);
 
   return (
-    <header className="nav-wrap">
-      <div className={`glass-nav ${isScrolled ? 'scrolled' : ''}`} id="nav">
-        <a href="#top" className="brand" aria-label="NEXA Digital Início">
-          <div className="relative w-[130px] h-[32px]">
-            <Image
-              src="/logo.png"
-              alt="NEXA Digital Logo"
-              fill
-              sizes="130px"
-              priority
-              className="object-contain"
-            />
-          </div>
+    <header className="site-header">
+      <div className="wrap header-row">
+        <a href="#conteudo" className="brand" onClick={close}>
+          <Image src="/logo-nexa.png" alt="Nexa Digital, início" width={900} height={216} priority />
         </a>
 
-        <nav className={`links ${isMenuOpen ? 'open' : ''}`} id="links">
-          <a href="#metodo" onClick={closeMenu}>
-            <i>01</i> Método
-          </a>
-          <a href="#simulador" onClick={closeMenu}>
-            <i>02</i> Simulador
-          </a>
-          <a href="#roi" onClick={closeMenu}>
-            <i>03</i> Calculadora ROI
-          </a>
-          <a href="#planos" onClick={closeMenu}>
-            <i>04</i> Planos
-          </a>
-          <a href="#faq" onClick={closeMenu}>
-            <i>05</i> FAQ
-          </a>
-        </nav>
-
-        <a
-          className="nav-cta"
-          href={getWhatsAppUrl('Olá! Gostaria de conversar com a equipe da NEXA Digital.')}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>Falar agora</span>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
-        </a>
-
+        <span className="menu-lines" aria-hidden="true">
+          <i />
+          <i />
+        </span>
         <button
-          className={`burger ${isMenuOpen ? 'active' : ''}`}
-          id="burger"
-          aria-label="Abrir menu de navegação"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-        >
-          <span></span>
-          <span></span>
-        </button>
+          ref={toggleRef}
+          type="button"
+          className="menu-toggle"
+          aria-expanded={isOpen}
+          aria-controls="menu"
+          aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+          onClick={() => (isOpen ? closeAndRefocus() : setIsOpen(true))}
+        />
+
+        <nav ref={menuRef} id="menu" className={`menu ${isOpen ? 'open' : ''}`} aria-label="Principal">
+          <div className="menu-top" aria-hidden="true">
+            <Image src="/logo-nexa.png" alt="" width={900} height={216} />
+            <span className="menu-x" />
+          </div>
+          <a href="#servicos" onClick={close}>
+            Serviços
+          </a>
+          <a href="#projeto" onClick={close}>
+            Projeto
+          </a>
+          <span className="menu-action" onClick={close}>
+            <WhatsAppButton className="menu-cta" />
+          </span>
+        </nav>
       </div>
     </header>
   );
 }
-

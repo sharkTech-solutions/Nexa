@@ -1,31 +1,22 @@
 import React from 'react';
 import Hero from '@/components/Hero';
-import Marquee from '@/components/Marquee';
-import Manifesto from '@/components/Manifesto';
-import MethodSection from '@/components/MethodSection';
-import SimulatorSection from '@/components/SimulatorSection';
-import RoiCalculator from '@/components/RoiCalculator';
-import PlansSection from '@/components/PlansSection';
-import FaqSection from '@/components/FaqSection';
+import ServicesSection from '@/components/ServicesSection';
+import ProjectSection from '@/components/ProjectSection';
 import FinalCta from '@/components/FinalCta';
 import Footer from '@/components/Footer';
+import MotionOnScroll from '@/components/MotionOnScroll';
 
 export default function HomePage() {
   return (
     <>
-      <main id="top" className="flex flex-col">
+      <main id="conteudo" tabIndex={-1}>
         <Hero />
-        <Marquee />
-        <Manifesto />
-        <MethodSection />
-        <SimulatorSection />
-        <RoiCalculator />
-        <PlansSection />
-        <FaqSection />
+        <ServicesSection />
+        <ProjectSection />
         <FinalCta />
       </main>
       <Footer />
+      <MotionOnScroll />
     </>
   );
 }
-
